@@ -1,0 +1,43 @@
+version: '3.8'
+
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:15-alpine
+    container_name: dev_buddy_postgres
+    environment:
+      POSTGRES_DB: ${DB_NAME}
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASS}
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - dev_buddy_network
+
+  # Node.js Application
+  app:
+    build: .
+    container_name: dev_buddy_api
+    environment:
+      NODE_ENV: development
+      DATABASE_URL: "postgresql://${DB_USER}:${DB_PASS}@postgres:5432/${DB_NAME}"
+      JWT_SECRET: "your-super-secret-jwt-key-change-this-in-production"
+    ports:
+      - "3000:3000"
+    depends_on:
+      - postgres
+    volumes:
+      - .:/app
+      - /app/node_modules
+    networks:
+      - dev_buddy_network
+    command: npm run dev
+
+volumes:
+  postgres_data:
+
+networks:
+  dev_buddy_network:
+    driver: bridge
