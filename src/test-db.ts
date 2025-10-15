@@ -4,14 +4,14 @@ const prisma = new PrismaClient()
 
 async function testConnection() {
   try {
-    console.log('🔌 Testing database connection...')
+    console.log('Testing db connection')
     
     await prisma.$connect()
-    console.log('✅ Successfully connected to database')
+    console.log('horrray connected to db')
     
     // Test a simple query
     const users = await prisma.user.findMany()
-    console.log(`📊 Found ${users.length} users in database`)
+    console.log(` Found ${users.length} users in database`)
     
     // Test creating a user (we'll delete it after)
     const testUser = await prisma.user.create({
@@ -21,19 +21,19 @@ async function testConnection() {
         name: 'Test User'
       }
     })
-    console.log('✅ Successfully created test user:', testUser.email)
+    console.log('Successfully created test user:', testUser.email)
     
     // Clean up - delete the test user
     await prisma.user.delete({
       where: { id: testUser.id }
     })
-    console.log('✅ Cleaned up test user')
+    console.log(' Cleaned up test user')
     
   } catch (error) {
-    console.error('❌ Database connection failed:', error)
+    console.error('Database connection failed:', error)
   } finally {
     await prisma.$disconnect()
-    console.log('🔌 Database connection closed')
+    console.log('Database connection closed')
   }
 }
 
